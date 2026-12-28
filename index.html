@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Moe's Royal Seven — Daily Store App</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --card-2: #162033;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #ef4444;
+      --ok: #22c55e; --warn: #f59e0b; --border: #334155;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    header, .panel, .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+    header { padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 3px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--warn); }
+    .dot.live { background: var(--ok); }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+    select, input, button { border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); padding: 9px 12px; font-size: 0.9rem; }
+    button { cursor: pointer; font-weight: 600; }
+    button.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.ok { background: var(--ok); border-color: var(--ok); color: #052e16; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi { padding: 12px 14px; }
+    .kpi .k { color: var(--muted); font-size: 0.78rem; }
+    .kpi .v { font-size: 1.4rem; font-weight: 700; margin-top: 3px; }
+    .panel { padding: 16px; margin-bottom: 12px; }
+    .task { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); margin-bottom: 8px; }
+    .badge { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
+    .pending { background: rgba(245,158,11,.2); color: #fcd34d; }
+    .verified { background: rgba(34,197,94,.2); color: #86efac; }
+    .rework { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .meta { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+    .proofs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .proof { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--card-2); }
+    .proof img { width: 100%; height: 165px; object-fit: cover; border-radius: 8px; background: #090d16; margin-bottom: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .hidden { display: none; }
+    .note { border-left: 3px solid var(--warn); background: var(--card-2); padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; }
+    .status { font-size: 0.85rem; color: #86efac; min-height: 1.2em; }
+    .report { width: 100%; min-height: 110px; margin-top: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Moe's Royal Seven</h1>
+        <div class="sub">
+          <span>Daily Ops · Locust Grove, Jackson &amp; Forsyth · <span id="dayLabel"></span></span>
+          <span><span id="connDot" class="dot"></span> <span id="connText">Connecting…</span></span>
+        </div>
+      </div>
+      <div class="row" style="margin:0;">
+        <select id="store">
+          <option value="Locust Grove">Moe's Locust Grove</option>
+          <option value="Jackson">Moe's Jackson</option>
+          <option value="Forsyth">Moe's Forsyth</option>
+        </select>
+        <input id="staff" placeholder="Your name" style="width:140px;" />
+      </div>
+    </header>
+
+    <div class="bar">
+      <button id="btnEmp" class="active" onclick="setMode('emp')">Employee App</button>
+      <button id="btnMgr" onclick="unlockMgr()">Manager App (PIN)</button>
+      <select id="shiftFilter" onchange="render()">
+        <option value="ALL">All Slow-Period Shifts</option>
+        <option value="OPEN">Opening / AM Lull</option>
+        <option value="MID">Mid-Day / Post-Lunch</option>
+        <option value="CLOSE">Pre-Close / Closing</option>
+      </select>
+      <button onclick="exportSummary()">Copy Handoff Report</button>
+      <button onclick="resetDay()">New Day Reset</button>
+      <span id="status" class="status"></span>
+    </div>
+
+    <textarea id="reportBox" class="report hidden" readonly aria-label="Handoff Report"></textarea>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section id="empSec">
+      <div class="panel">
+        <h2 style="margin:0 0 10px;">Slow-Period Checklist &amp; Photo Proof</h2>
+        <div id="tasks"></div>
+      </div>
+      <div class="panel">
+        <h2 style="margin:0 0 10px;">Store Note / Supply Request</h2>
+        <div class="row">
+          <select id="cat">
+            <option>Supplies</option>
+            <option>Maintenance</option>
+            <option>Catering</option>
+            <option>Training / LMS</option>
+          </select>
+          <input id="noteInput" placeholder="Need Daymark labels, fryer paper, MONKEYDrive check..." style="flex:1; min-width:220px;" />
+          <button class="primary" onclick="saveNote()">Submit Note</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="mgrSec" class="hidden">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; align-items:center; margin:0 0 10px;">
+          <h2 style="margin:0;">Manager Photo Verification</h2>
+          <button onclick="lockMgr()">Lock</button>
+        </div>
+        <div class="proofs" id="proofs"></div>
+      </div>
+      <div class="panel">
+        <h2 style="margin:0 0 10px;">Notes &amp; Requests</h2>
+        <div id="notes"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ===== PASTE YOUR SUPABASE CREDENTIALS HERE =====
+    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const BUCKET = "task-photos";
+    // ================================================
+
+    const PIN = "7777";
+    const STORES = ["Locust Grove", "Jackson", "Forsyth"];
+    const TASKS = [
+      { id: "t1", shift: "OPEN", zone: "FOH / 4-Hr", title: "Packaging & Pick Up Station Reset + Sanitizing", hub: "https://moes.wisetail.com/eco_player.php?id=fbfe2714-16d1-11ef-a556-128d70d30c9b" },
+      { id: "t2", shift: "OPEN", zone: "Catering", title: "Catering QRG, DIY Setup & MONKEYDrive Check", hub: "https://moes.wisetail.com/eco_player.php?id=ffed1e16-8dc6-11ec-a7ab-12389736073d" },
+      { id: "t3", shift: "MID", zone: "Line", title: "Hot Line, Cold Line & Salad Well Edge Detail", hub: "https://moes.wisetail.com/eco_player.php?id=5682e964-bb52-11ec-9396-127846eb1441" },
+      { id: "t4", shift: "MID", zone: "Dining Room", title: "Salsa Bar, Coke Nozzles & Floor Drain Wipe", hub: "https://moes.wisetail.com/eco_player.php?id=d462b592-e5a2-11ec-b97f-0a1a5fd6639d" },
+      { id: "t5", shift: "MID", zone: "BOH / Logs", title: "Daymark Dates, Saf-T-Log & Waste Entry Check", hub: "https://moes.wisetail.com/eco_player.php?id=61c5db70-2ee7-11ed-a65d-0a45e757d7f1" },
+      { id: "t6", shift: "CLOSE", zone: "BOH / Prep", title: "Can Opener, Rice Cooker, Slicer & Kettle Care", hub: "https://moes.wisetail.com/eco_player.php?id=162819e2-b9d7-11ec-9b57-127846eb1441" },
+      { id: "t7", shift: "CLOSE", zone: "FOH / Gear", title: "Chip Warmer, Grill/Fryer Stage & Vestibule Sweep", hub: "https://moes.wisetail.com/eco_player.php?id=4e62bb3c-bb53-11ec-9349-127846eb1441" },
+      { id: "t8", shift: "CLOSE", zone: "Restrooms", title: "Restroom Reset & 5-Star Readiness Photo", hub: "https://moes.wisetail.com/eco_player.php?id=c9d22a1c-7a01-11f0-9a57-1267699df17d" }
+    ];
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const store = () => document.getElementById("store").value;
+    const staff = () => document.getElementById("staff").value.trim() || "Team Member";
+    const setStatus = (msg) => { document.getElementById("status").textContent = msg; };
+
+    let mgrOk = false;
+    const isConfigured = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
+    const sb = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    // In-memory state keyed by store name: state[storeName] = { tasks: { t1: {...} }, notes: [...] }
+    const state = Object.fromEntries(STORES.map(s => [s, { tasks: {}, notes: [] }]));
+
+    function setConn(live, text) {
+      document.getElementById("connDot").classList.toggle("live", live);
+      document.getElementById("connText").textContent = text;
+    }
+
+    async function loadAllStores() {
+      const day = todayStr();
+      if (!sb) {
+        setConn(false, "Add Supabase keys in script");
+        return render();
+      }
+      const [{ data: logs, error: e1 }, { data: notes, error: e2 }] = await Promise.all([
+        sb.from("task_logs").select("*").eq("day", day),
+        sb.from("store_notes").select("*").eq("day", day).order("created_at", { ascending: false })
+      ]);
+      if (e1 || e2) {
+        console.error(e1 || e2);
+        setConn(false, "Sync error");
+        setStatus((e1 || e2).message);
+        return render();
+      }
+      STORES.forEach(s => { state[s] = { tasks: {}, notes: [] }; });
+      (logs || []).forEach(row => {
+        if (!state[row.store]) return;
+        state[row.store].tasks[row.task_id] = {
+          done: row.done, status: row.status, by: row.by_name, at: row.at_time, photo: row.photo_url
+        };
+      });
+      (notes || []).forEach(n => {
+        if (!state[n.store]) return;
+        state[n.store].notes.push({
+          id: n.id, cat: n.cat, text: n.text, by: n.by_name, at: n.at_time, done: n.done
+        });
+      });
+      setConn(true, "Live cloud sync");
+      render();
+    }
+
+    function subscribeRealtime() {
+      if (!sb) return;
+      sb.channel("royal-seven-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "task_logs" }, loadAllStores)
+        .on("postgres_changes", { event: "*", schema: "public", table: "store_notes" }, loadAllStores)
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") setConn(true, "Live cloud sync");
+        });
+    }
+
+    function setMode(m) {
+      document.getElementById("empSec").classList.toggle("hidden", m !== "emp");
+      document.getElementById("mgrSec").classList.toggle("hidden", m !== "mgr");
+      document.getElementById("btnEmp").classList.toggle("active", m === "emp");
+      document.getElementById("btnMgr").classList.toggle("active", m === "mgr");
+      if (m === "mgr") location.hash = "manager"; else history.replaceState(null, "", location.pathname);
+      render();
+    }
+
+    function unlockMgr() {
+      if (mgrOk) return setMode("mgr");
+      const p = prompt("Manager PIN:");
+      if (p === PIN) { mgrOk = true; setMode("mgr"); } else if (p !== null) alert("Wrong PIN.");
+    }
+
+    function lockMgr() { mgrOk = false; setMode("emp"); }
+
+    async function toggleTask(id, done) {
+      if (!sb) return setStatus("Configure Supabase keys first.");
+      const s = store(), prev = state[s].tasks[id] || {};
+      const payload = {
+        day: todayStr(),
+        store: s,
+        task_id: id,
+        done,
+        status: done ? (prev.status && prev.status !== "open" ? prev.status : "pending") : "open",
+        by_name: staff(),
+        at_time: new Date().toLocaleTimeString(),
+        photo_url: prev.photo || null,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from("task_logs").upsert(payload);
+      if (error) setStatus(error.message); else setStatus("Saved to cloud.");
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onerror = reject;
+        r.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            const scale = Math.min(1, 760 / img.width);
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            c.toBlob(blob => blob ? resolve(blob) : reject(new Error("Compression failed")), "image/jpeg", 0.68);
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function uploadPhoto(id, file) {
+      if (!file) return;
+      if (!sb) return setStatus("Configure Supabase keys first.");
+      setStatus("Uploading photo…");
+      try {
+        const blob = await compressImage(file);
+        const s = store(), day = todayStr();
+        const safeStore = s.toLowerCase().replace(/\s+/g, "-");
+        const path = `${day}/${safeStore}/${id}.jpg`;
+
+        const { error: upErr } = await sb.storage.from(BUCKET).upload(path, blob, {
+          contentType: "image/jpeg",
+          upsert: true
+        });
+        if (upErr) throw upErr;
+
+        const { data: urlData } = sb.storage.from(BUCKET).getPublicUrl(path);
+        const photoUrl = `${urlData.publicUrl}?t=${Date.now()}`; // cache-bust on retake
+
+        const { error: dbErr } = await sb.from("task_logs").upsert({
+          day, store: s, task_id: id, done: true, status: "pending",
+          by_name: staff(), at_time: new Date().toLocaleTimeString(),
+          photo_url: photoUrl, updated_at: new Date().toISOString()
+        });
+        if (dbErr) throw dbErr;
+        setStatus("Photo synced to cloud.");
+      } catch (err) {
+        console.error(err);
+        setStatus(`Upload failed: ${err.message}`);
+      }
+    }
+
+    async function verify(id, status) {
+      if (!sb) return;
+      const s = store();
+      const { error } = await sb.from("task_logs")
+        .update({ status, updated_at: new Date().toISOString() })
+        .match({ day: todayStr(), store: s, task_id: id });
+      if (error) setStatus(error.message); else setStatus(`Marked ${status}.`);
+    }
+
+    async function saveNote() {
+      const inp = document.getElementById("noteInput");
+      const text = inp.value.trim();
+      if (!text || !sb) return;
+      const { error } = await sb.from("store_notes").insert({
+        day: todayStr(),
+        store: store(),
+        cat: document.getElementById("cat").value,
+        text,
+        by_name: staff(),
+        at_time: new Date().toLocaleString(),
+        done: false
+      });
+      if (error) return setStatus(error.message);
+      inp.value = "";
+      setStatus("Note sent.");
+    }
+
+    async function toggleNote(id, currentDone) {
+      if (!sb) return;
+      const { error } = await sb.from("store_notes").update({ done: !currentDone }).eq("id", id);
+      if (error) setStatus(error.message);
+    }
+
+    async function resetDay() {
+      const s = store();
+      if (!sb || !confirm(`Clear today's cloud checklist and notes for ${s}?`)) return;
+      const day = todayStr();
+      await Promise.all([
+        sb.from("task_logs").delete().match({ day, store: s }),
+        sb.from("store_notes").delete().match({ day, store: s })
+      ]);
+      setStatus(`Reset ${s} for ${day}.`);
+    }
+
+    async function exportSummary() {
+      const s = store(), d = state[s];
+      const v = Object.values(d.tasks).filter(t => t.status === "verified").length;
+      const openNotes = d.notes.filter(n => !n.done).map(n => `- [${n.cat}] ${n.text} (${n.by})`).join("\n") || "- None";
+      const txt = `Moe's Royal Seven — ${s} (${todayStr()})\nVerified: ${v}/${TASKS.length}\nOpen Notes:\n${openNotes}`;
+      const box = document.getElementById("reportBox");
+      box.value = txt;
+      box.classList.remove("hidden");
+      try {
+        await navigator.clipboard.writeText(txt);
+        setStatus("Handoff report copied.");
+      } catch {
+        setStatus("Select and copy report below.");
+      }
+    }
+
+    function render() {
+      document.getElementById("dayLabel").textContent = todayStr();
+      const s = store(), d = state[s] || { tasks: {}, notes: [] };
+      const shift = document.getElementById("shiftFilter").value;
+      const entries = Object.values(d.tasks);
+      const doneCnt = entries.filter(t => t.done).length;
+      const verCnt = entries.filter(t => t.status === "verified").length;
+      const noteCnt = d.notes.filter(n => !n.done).length;
+      const rates = STORES.map(x => {
+        const verified = Object.values(state[x].tasks).filter(t => t.status === "verified").length;
+        return `${x.split(" ")[0]}: ${Math.round((verified / TASKS.length) * 100)}%`;
+      }).join(" · ");
+
+      document.getElementById("kpis").innerHTML = `
+        <div class="kpi"><div class="k">${s} Submitted</div><div class="v">${doneCnt}/${TASKS.length}</div></div>
+        <div class="kpi"><div class="k">Verified</div><div class="v">${verCnt}</div></div>
+        <div class="kpi"><div class="k">Open Notes</div><div class="v">${noteCnt}</div></div>
+        <div class="kpi"><div class="k">All 3 Stores</div><div class="v" style="font-size:.95rem;margin-top:8px;">${rates}</div></div>
+      `;
+
+      const list = TASKS.filter(t => shift === "ALL" || t.shift === shift);
+      document.getElementById("tasks").innerHTML = list.map(t => {
+        const rec = d.tasks[t.id] || {};
+        const st = rec.status || (rec.done ? "pending" : "open");
+        return `<div class="task">
+          <input type="checkbox" ${rec.done ? "checked" : ""} onchange="toggleTask('${t.id}', this.checked)" />
+          <div>
+            <span class="badge ${st === "open" ? "pending" : st}">${t.shift} · ${st}</span>
+            <strong style="margin-left:6px;">${t.title}</strong>
+            <div class="meta">${t.zone} · <a href="${t.hub}" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;">Hub Guide</a>${rec.by ? ` · ${rec.by} (${rec.at})` : ""}</div>
+          </div>
+          <label style="border:1px dashed var(--border);padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.82rem;">
+            ${rec.photo ? "Retake" : "Photo"}
+            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="uploadPhoto('${t.id}', this.files[0])" />
+          </label>
+        </div>`;
+      }).join("");
+
+      const proofs = TASKS.filter(t => d.tasks[t.id]?.done || d.tasks[t.id]?.photo);
+      document.getElementById("proofs").innerHTML = proofs.length ? proofs.map(t => {
+        const rec = d.tasks[t.id];
+        return `<div class="proof">
+          ${rec.photo ? `<img src="${rec.photo}" alt="${t.title}" />` : `<div style="height:165px;display:grid;place-items:center;background:#090d16;border-radius:8px;margin-bottom:8px;color:var(--muted);">No photo</div>`}
+          <span class="badge ${rec.status || "pending"}">${rec.status || "pending"}</span>
+          <div style="font-weight:700;margin:6px 0 2px;">${t.title}</div>
+          <div class="meta">${rec.by || "Staff"} · ${rec.at || ""}</div>
+          <div class="row">
+            <button class="ok" onclick="verify('${t.id}','verified')">Approve</button>
+            <button onclick="verify('${t.id}','rework')">Rework</button>
+          </div>
+        </div>`;
+      }).join("") : `<div class="meta">No submissions for ${s} yet.</div>`;
+
+      document.getElementById("notes").innerHTML = d.notes.length ? d.notes.map(n => `
+        <div class="note" style="opacity:${n.done ? .6 : 1};border-left-color:${n.done ? "var(--ok)" : "var(--warn)"};">
+          <div class="row" style="justify-content:space-between;margin:0;">
+            <strong>[${n.cat}] ${n.text}</strong>
+            <button onclick="toggleNote(${n.id}, ${n.done})">${n.done ? "Reopen" : "Resolved"}</button>
+          </div>
+          <div class="meta">${n.by} · ${n.at}</div>
+        </div>`).join("") : `<div class="meta">No notes for ${s}.</div>`;
+    }
+
+    document.getElementById("store").addEventListener("change", render);
+    if (location.hash === "#manager") unlockMgr();
+    loadAllStores();
+    subscribeRealtime();
+  </script>
+</body>
+</html>
