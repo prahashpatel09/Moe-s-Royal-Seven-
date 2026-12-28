@@ -31,14 +31,14 @@
       line-height: 1.5;
     }
     .wrap { max-width: 1040px; margin: 0 auto; }
-    
+
     header, .panel, .kpi {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
-    
+
     header {
       padding: 16px 20px;
       display: flex;
@@ -48,19 +48,19 @@
       align-items: center;
       margin-bottom: 16px;
     }
-    
+
     .brand-group {
       display: flex;
       align-items: center;
       gap: 14px;
     }
-    
+
     .logo-img {
       height: 64px;
       width: auto;
       object-fit: contain;
     }
-    
+
     .header-text h1 {
       margin: 0;
       font-size: 1.35rem;
@@ -68,7 +68,7 @@
       color: #0f172a;
       letter-spacing: -0.02em;
     }
-    
+
     .sub {
       color: var(--text-muted);
       font-size: 0.85rem;
@@ -78,7 +78,7 @@
       align-items: center;
       flex-wrap: wrap;
     }
-    
+
     .dot {
       width: 8px;
       height: 8px;
@@ -87,7 +87,7 @@
       background: var(--warn-amber);
     }
     .dot.live { background: var(--ok-green); }
-    
+
     .bar {
       display: flex;
       flex-wrap: wrap;
@@ -95,7 +95,7 @@
       align-items: center;
       margin: 12px 0 16px;
     }
-    
+
     select, input, button {
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -106,24 +106,24 @@
       font-weight: 500;
       transition: all 0.15s ease;
     }
-    
+
     select:focus, input:focus {
       outline: none;
       border-color: var(--border-focus);
       box-shadow: 0 0 0 3px rgba(0, 162, 193, 0.15);
     }
-    
+
     button {
       cursor: pointer;
       font-weight: 600;
     }
-    
+
     button.active {
       background: var(--accent-teal);
       color: #ffffff;
       border-color: var(--accent-teal);
     }
-    
+
     button.primary {
       background: var(--accent-teal);
       border-color: var(--accent-teal);
@@ -133,25 +133,53 @@
       background: var(--accent-teal-dark);
       border-color: var(--accent-teal-dark);
     }
-    
+
     button.ok {
       background: var(--ok-green);
       border-color: var(--ok-green);
       color: #ffffff;
     }
-    
+
+    .date-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 10px;
+    }
+    .date-picker-wrap label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .date-picker-wrap input[type="date"] {
+      border: none;
+      padding: 8px 4px;
+      background: transparent;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .date-picker-wrap input[type="date"]:focus {
+      box-shadow: none;
+    }
+
     .kpis {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
-    
+
     .kpi {
       padding: 14px 16px;
       border-left: 4px solid var(--accent-teal);
     }
-    
+
     .kpi .k {
       color: var(--text-muted);
       font-size: 0.76rem;
@@ -159,19 +187,19 @@
       font-weight: 700;
       letter-spacing: 0.05em;
     }
-    
+
     .kpi .v {
       font-size: 1.45rem;
       font-weight: 800;
       color: #0f172a;
       margin-top: 2px;
     }
-    
+
     .panel {
       padding: 20px;
       margin-bottom: 16px;
     }
-    
+
     .panel-title {
       font-size: 1.15rem;
       font-weight: 700;
@@ -181,7 +209,7 @@
       align-items: center;
       gap: 8px;
     }
-    
+
     .task {
       display: grid;
       grid-template-columns: 24px 1fr auto;
@@ -197,14 +225,14 @@
     .task:hover {
       border-color: #cbd5e1;
     }
-    
+
     .task input[type="checkbox"] {
       width: 18px;
       height: 18px;
       cursor: pointer;
       accent-color: var(--accent-teal);
     }
-    
+
     .badge {
       font-size: 0.68rem;
       font-weight: 700;
@@ -213,17 +241,17 @@
       text-transform: uppercase;
       letter-spacing: 0.02em;
     }
-    
+
     .pending { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
     .verified { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
     .rework { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-    
+
     .meta {
       color: var(--text-muted);
       font-size: 0.8rem;
       margin-top: 3px;
     }
-    
+
     .meta a {
       color: var(--accent-teal);
       text-decoration: none;
@@ -232,20 +260,20 @@
     .meta a:hover {
       text-decoration: underline;
     }
-    
+
     .proofs {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 14px;
     }
-    
+
     .proof {
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
       background: var(--card-2);
     }
-    
+
     .proof img {
       width: 100%;
       height: 165px;
@@ -254,16 +282,16 @@
       background: #e2e8f0;
       margin-bottom: 8px;
     }
-    
+
     .row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 8px;
     }
-    
+
     .hidden { display: none; }
-    
+
     .note {
       border-left: 4px solid var(--warn-amber);
       background: var(--card-2);
@@ -274,14 +302,14 @@
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
     }
-    
+
     .status {
       font-size: 0.85rem;
       color: var(--accent-teal);
       font-weight: 600;
       min-height: 1.2em;
     }
-    
+
     .report {
       width: 100%;
       min-height: 110px;
@@ -322,6 +350,10 @@
     <div class="bar">
       <button id="btnEmp" class="active" onclick="setMode('emp')">Employee App</button>
       <button id="btnMgr" onclick="unlockMgr()">Manager App (PIN)</button>
+      <div class="date-picker-wrap">
+        <label for="datePicker">Date</label>
+        <input type="date" id="datePicker" aria-label="Select date" />
+      </div>
       <select id="shiftFilter" onchange="render()">
         <option value="ALL">All Slow-Period Shifts</option>
         <option value="OPEN">Opening / AM Lull</option>
@@ -329,7 +361,6 @@
         <option value="CLOSE">Pre-Close / Closing</option>
       </select>
       <button onclick="exportSummary()" class="primary">Copy Handoff Report</button>
-      <button onclick="resetDay()">New Day Reset</button>
       <span id="status" class="status"></span>
     </div>
 
@@ -398,7 +429,18 @@
       { id: "t8", shift: "CLOSE", zone: "Restrooms", title: "Restroom Reset & 5-Star Readiness Photo", hub: "https://moes.wisetail.com/eco_player.php?id=c9d22a1c-7a01-11f0-9a57-1267699df17d" }
     ];
 
-    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const localTodayStr = () => {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    };
+
+    const datePicker = document.getElementById("datePicker");
+    datePicker.value = localTodayStr();
+
+    const selectedDay = () => datePicker.value || localTodayStr();
     const store = () => document.getElementById("store").value;
     const staff = () => document.getElementById("staff").value.trim() || "Team Member";
     const setStatus = (msg) => { document.getElementById("status").textContent = msg; };
@@ -407,7 +449,7 @@
     const isConfigured = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
     const sb = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    // In-memory state keyed by store name: state[storeName] = { tasks: { t1: {...} }, notes: [...] }
+    // In-memory state keyed by store name for the currently selected date
     const state = Object.fromEntries(STORES.map(s => [s, { tasks: {}, notes: [] }]));
 
     function setConn(live, text) {
@@ -416,7 +458,7 @@
     }
 
     async function loadAllStores() {
-      const day = todayStr();
+      const day = selectedDay();
       if (!sb) {
         setConn(false, "Add Supabase keys in script");
         return render();
@@ -479,7 +521,7 @@
       if (!sb) return setStatus("Configure Supabase keys first.");
       const s = store(), prev = state[s].tasks[id] || {};
       const payload = {
-        day: todayStr(),
+        day: selectedDay(),
         store: s,
         task_id: id,
         done,
@@ -490,7 +532,7 @@
         updated_at: new Date().toISOString()
       };
       const { error } = await sb.from("task_logs").upsert(payload);
-      if (error) setStatus(error.message); else setStatus("Saved to cloud.");
+      if (error) setStatus(error.message); else setStatus(`Saved for ${selectedDay()}.`);
     }
 
     function compressImage(file) {
@@ -520,7 +562,7 @@
       setStatus("Uploading photo…");
       try {
         const blob = await compressImage(file);
-        const s = store(), day = todayStr();
+        const s = store(), day = selectedDay();
         const safeStore = s.toLowerCase().replace(/\s+/g, "-");
         const path = `${day}/${safeStore}/${id}.jpg`;
 
@@ -539,7 +581,7 @@
           photo_url: photoUrl, updated_at: new Date().toISOString()
         });
         if (dbErr) throw dbErr;
-        setStatus("Photo synced to cloud.");
+        setStatus(`Photo saved for ${day}.`);
       } catch (err) {
         console.error(err);
         setStatus(`Upload failed: ${err.message}`);
@@ -551,7 +593,7 @@
       const s = store();
       const { error } = await sb.from("task_logs")
         .update({ status, updated_at: new Date().toISOString() })
-        .match({ day: todayStr(), store: s, task_id: id });
+        .match({ day: selectedDay(), store: s, task_id: id });
       if (error) setStatus(error.message); else setStatus(`Marked ${status}.`);
     }
 
@@ -560,7 +602,7 @@
       const text = inp.value.trim();
       if (!text || !sb) return;
       const { error } = await sb.from("store_notes").insert({
-        day: todayStr(),
+        day: selectedDay(),
         store: store(),
         cat: document.getElementById("cat").value,
         text,
@@ -570,7 +612,7 @@
       });
       if (error) return setStatus(error.message);
       inp.value = "";
-      setStatus("Note sent.");
+      setStatus(`Note saved for ${selectedDay()}.`);
     }
 
     async function toggleNote(id, currentDone) {
@@ -579,22 +621,11 @@
       if (error) setStatus(error.message);
     }
 
-    async function resetDay() {
-      const s = store();
-      if (!sb || !confirm(`Clear today's cloud checklist and notes for ${s}?`)) return;
-      const day = todayStr();
-      await Promise.all([
-        sb.from("task_logs").delete().match({ day, store: s }),
-        sb.from("store_notes").delete().match({ day, store: s })
-      ]);
-      setStatus(`Reset ${s} for ${day}.`);
-    }
-
     async function exportSummary() {
-      const s = store(), d = state[s];
+      const s = store(), d = state[s], day = selectedDay();
       const v = Object.values(d.tasks).filter(t => t.status === "verified").length;
       const openNotes = d.notes.filter(n => !n.done).map(n => `- [${n.cat}] ${n.text} (${n.by})`).join("\n") || "- None";
-      const txt = `Moe's Royal Seven — ${s} (${todayStr()})\nVerified: ${v}/${TASKS.length}\nOpen Notes:\n${openNotes}`;
+      const txt = `Moe's Royal Seven — ${s} (${day})\nVerified: ${v}/${TASKS.length}\nOpen Notes:\n${openNotes}`;
       const box = document.getElementById("reportBox");
       box.value = txt;
       box.classList.remove("hidden");
@@ -607,7 +638,7 @@
     }
 
     function render() {
-      document.getElementById("dayLabel").textContent = todayStr();
+      document.getElementById("dayLabel").textContent = selectedDay();
       const s = store(), d = state[s] || { tasks: {}, notes: [] };
       const shift = document.getElementById("shiftFilter").value;
       const entries = Object.values(d.tasks);
@@ -657,7 +688,7 @@
             <button onclick="verify('${t.id}','rework')">Rework</button>
           </div>
         </div>`;
-      }).join("") : `<div class="meta">No submissions for ${s} yet.</div>`;
+      }).join("") : `<div class="meta">No submissions for ${s} on ${selectedDay()}.</div>`;
 
       document.getElementById("notes").innerHTML = d.notes.length ? d.notes.map(n => `
         <div class="note" style="opacity:${n.done ? .6 : 1};border-left-color:${n.done ? "var(--ok-green)" : "var(--warn-amber)"};">
@@ -666,10 +697,16 @@
             <button onclick="toggleNote(${n.id}, ${n.done})">${n.done ? "Reopen" : "Resolved"}</button>
           </div>
           <div class="meta">${n.by} · ${n.at}</div>
-        </div>`).join("") : `<div class="meta">No notes for ${s}.</div>`;
+        </div>`).join("") : `<div class="meta">No notes for ${s} on ${selectedDay()}.</div>`;
     }
 
     document.getElementById("store").addEventListener("change", render);
+    datePicker.addEventListener("change", () => {
+      if (!datePicker.value) datePicker.value = localTodayStr();
+      setStatus(`Loaded ${selectedDay()}.`);
+      loadAllStores();
+    });
+
     if (location.hash === "#manager") unlockMgr();
     loadAllStores();
     subscribeRealtime();
