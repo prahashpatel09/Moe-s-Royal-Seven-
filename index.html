@@ -3,62 +3,313 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#ffffff" />
   <title>Moe's Royal Seven — Daily Store App</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --card-2: #162033;
-      --text: #f8fafc; --muted: #94a3b8; --accent: #ef4444;
-      --ok: #22c55e; --warn: #f59e0b; --border: #334155;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --card-2: #fafbfc;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --accent-teal: #00a2c1;
+      --accent-teal-dark: #007c96;
+      --accent-red: #d9381e;
+      --ok-green: #22c55e;
+      --warn-amber: #f59e0b;
+      --border: #e2e8f0;
+      --border-focus: #00a2c1;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 14px; }
-    .wrap { max-width: 1020px; margin: 0 auto; }
-    header, .panel, .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
-    header { padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 3px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--warn); }
-    .dot.live { background: var(--ok); }
-    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
-    select, input, button { border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); padding: 9px 12px; font-size: 0.9rem; }
-    button { cursor: pointer; font-weight: 600; }
-    button.active { background: var(--text); color: var(--bg); border-color: var(--text); }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.ok { background: var(--ok); border-color: var(--ok); color: #052e16; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .kpi { padding: 12px 14px; }
-    .kpi .k { color: var(--muted); font-size: 0.78rem; }
-    .kpi .v { font-size: 1.4rem; font-weight: 700; margin-top: 3px; }
-    .panel { padding: 16px; margin-bottom: 12px; }
-    .task { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); margin-bottom: 8px; }
-    .badge { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
-    .pending { background: rgba(245,158,11,.2); color: #fcd34d; }
-    .verified { background: rgba(34,197,94,.2); color: #86efac; }
-    .rework { background: rgba(239,68,68,.2); color: #fca5a5; }
-    .meta { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
-    .proofs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-    .proof { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--card-2); }
-    .proof img { width: 100%; height: 165px; object-fit: cover; border-radius: 8px; background: #090d16; margin-bottom: 8px; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    
+    header, .panel, .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    
+    header {
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    
+    .logo-img {
+      height: 64px;
+      width: auto;
+      object-fit: contain;
+    }
+    
+    .header-text h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    
+    .sub {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 2px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--warn-amber);
+    }
+    .dot.live { background: var(--ok-green); }
+    
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 12px 0 16px;
+    }
+    
+    select, input, button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(0, 162, 193, 0.15);
+    }
+    
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    
+    button.active {
+      background: var(--accent-teal);
+      color: #ffffff;
+      border-color: var(--accent-teal);
+    }
+    
+    button.primary {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #ffffff;
+    }
+    button.primary:hover {
+      background: var(--accent-teal-dark);
+      border-color: var(--accent-teal-dark);
+    }
+    
+    button.ok {
+      background: var(--ok-green);
+      border-color: var(--ok-green);
+      color: #ffffff;
+    }
+    
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .kpi {
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent-teal);
+    }
+    
+    .kpi .k {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    
+    .kpi .v {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+    
+    .panel {
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .task {
+      display: grid;
+      grid-template-columns: 24px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-2);
+      margin-bottom: 8px;
+      transition: border-color 0.15s ease;
+    }
+    .task:hover {
+      border-color: #cbd5e1;
+    }
+    
+    .task input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--accent-teal);
+    }
+    
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    
+    .pending { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .verified { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .rework { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    
+    .meta {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 3px;
+    }
+    
+    .meta a {
+      color: var(--accent-teal);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .meta a:hover {
+      text-decoration: underline;
+    }
+    
+    .proofs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    
+    .proof {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--card-2);
+    }
+    
+    .proof img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #e2e8f0;
+      margin-bottom: 8px;
+    }
+    
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    
     .hidden { display: none; }
-    .note { border-left: 3px solid var(--warn); background: var(--card-2); padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; }
-    .status { font-size: 0.85rem; color: #86efac; min-height: 1.2em; }
-    .report { width: 100%; min-height: 110px; margin-top: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
+    
+    .note {
+      border-left: 4px solid var(--warn-amber);
+      background: var(--card-2);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .status {
+      font-size: 0.85rem;
+      color: var(--accent-teal);
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+    
+    .report {
+      width: 100%;
+      min-height: 110px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div>
-        <h1>Moe's Royal Seven</h1>
-        <div class="sub">
-          <span>Daily Ops · Locust Grove, Jackson &amp; Forsyth · <span id="dayLabel"></span></span>
-          <span><span id="connDot" class="dot"></span> <span id="connText">Connecting…</span></span>
+      <div class="brand-group">
+        <img src="https://raw.githubusercontent.com/prahashpatel09/Moe-s-Royal-Seven-/main/logo.png" alt="Moe's Royal Seven Logo" class="logo-img" onerror="this.src='https://images.squarespace-cdn.com/content/v1/5ea6dfd666d9255a90d96d93/1592518335359-EID6HOSIDT55E49129CO/Moe%27s+Logo.png'; this.onerror=null;" />
+        <div class="header-text">
+          <h1>Moe's Royal Seven</h1>
+          <div class="sub">
+            <span>Daily Ops · Locust Grove, Jackson &amp; Forsyth · <strong id="dayLabel"></strong></span>
+            <span><span id="connDot" class="dot"></span> <span id="connText">Connecting…</span></span>
+          </div>
         </div>
       </div>
-      <div class="row" style="margin:0;">
+      <div class="row" style="margin:0; align-items: center;">
         <select id="store">
           <option value="Locust Grove">Moe's Locust Grove</option>
           <option value="Jackson">Moe's Jackson</option>
@@ -77,7 +328,7 @@
         <option value="MID">Mid-Day / Post-Lunch</option>
         <option value="CLOSE">Pre-Close / Closing</option>
       </select>
-      <button onclick="exportSummary()">Copy Handoff Report</button>
+      <button onclick="exportSummary()" class="primary">Copy Handoff Report</button>
       <button onclick="resetDay()">New Day Reset</button>
       <span id="status" class="status"></span>
     </div>
@@ -88,11 +339,17 @@
 
     <section id="empSec">
       <div class="panel">
-        <h2 style="margin:0 0 10px;">Slow-Period Checklist &amp; Photo Proof</h2>
+        <h2 class="panel-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--accent-teal)"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Slow-Period Checklist &amp; Photo Proof
+        </h2>
         <div id="tasks"></div>
       </div>
       <div class="panel">
-        <h2 style="margin:0 0 10px;">Store Note / Supply Request</h2>
+        <h2 class="panel-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--accent-teal)"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Store Note / Supply Request
+        </h2>
         <div class="row">
           <select id="cat">
             <option>Supplies</option>
@@ -109,13 +366,13 @@
     <section id="mgrSec" class="hidden">
       <div class="panel">
         <div class="row" style="justify-content:space-between; align-items:center; margin:0 0 10px;">
-          <h2 style="margin:0;">Manager Photo Verification</h2>
+          <h2 class="panel-title" style="margin:0;">Manager Photo Verification</h2>
           <button onclick="lockMgr()">Lock</button>
         </div>
         <div class="proofs" id="proofs"></div>
       </div>
       <div class="panel">
-        <h2 style="margin:0 0 10px;">Notes &amp; Requests</h2>
+        <h2 class="panel-title">Notes &amp; Requests</h2>
         <div id="notes"></div>
       </div>
     </section>
@@ -366,7 +623,7 @@
         <div class="kpi"><div class="k">${s} Submitted</div><div class="v">${doneCnt}/${TASKS.length}</div></div>
         <div class="kpi"><div class="k">Verified</div><div class="v">${verCnt}</div></div>
         <div class="kpi"><div class="k">Open Notes</div><div class="v">${noteCnt}</div></div>
-        <div class="kpi"><div class="k">All 3 Stores</div><div class="v" style="font-size:.95rem;margin-top:8px;">${rates}</div></div>
+        <div class="kpi"><div class="k">All 3 Stores</div><div class="v" style="font-size:.85rem;margin-top:6px;font-weight:700;">${rates}</div></div>
       `;
 
       const list = TASKS.filter(t => shift === "ALL" || t.shift === shift);
@@ -377,10 +634,10 @@
           <input type="checkbox" ${rec.done ? "checked" : ""} onchange="toggleTask('${t.id}', this.checked)" />
           <div>
             <span class="badge ${st === "open" ? "pending" : st}">${t.shift} · ${st}</span>
-            <strong style="margin-left:6px;">${t.title}</strong>
-            <div class="meta">${t.zone} · <a href="${t.hub}" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;">Hub Guide</a>${rec.by ? ` · ${rec.by} (${rec.at})` : ""}</div>
+            <strong style="margin-left:6px; color:#0f172a;">${t.title}</strong>
+            <div class="meta">${t.zone} · <a href="${t.hub}" target="_blank" rel="noopener noreferrer">Hub Guide</a>${rec.by ? ` · ${rec.by} (${rec.at})` : ""}</div>
           </div>
-          <label style="border:1px dashed var(--border);padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.82rem;">
+          <label style="border:1px dashed var(--border);padding:7px 10px;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;background:#ffffff;display:inline-block;">
             ${rec.photo ? "Retake" : "Photo"}
             <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="uploadPhoto('${t.id}', this.files[0])" />
           </label>
@@ -391,9 +648,9 @@
       document.getElementById("proofs").innerHTML = proofs.length ? proofs.map(t => {
         const rec = d.tasks[t.id];
         return `<div class="proof">
-          ${rec.photo ? `<img src="${rec.photo}" alt="${t.title}" />` : `<div style="height:165px;display:grid;place-items:center;background:#090d16;border-radius:8px;margin-bottom:8px;color:var(--muted);">No photo</div>`}
+          ${rec.photo ? `<img src="${rec.photo}" alt="${t.title}" />` : `<div style="height:165px;display:grid;place-items:center;background:#f1f5f9;border-radius:6px;margin-bottom:8px;color:var(--text-muted);border:1px solid var(--border);">No photo</div>`}
           <span class="badge ${rec.status || "pending"}">${rec.status || "pending"}</span>
-          <div style="font-weight:700;margin:6px 0 2px;">${t.title}</div>
+          <div style="font-weight:700;margin:6px 0 2px;color:#0f172a;">${t.title}</div>
           <div class="meta">${rec.by || "Staff"} · ${rec.at || ""}</div>
           <div class="row">
             <button class="ok" onclick="verify('${t.id}','verified')">Approve</button>
@@ -403,9 +660,9 @@
       }).join("") : `<div class="meta">No submissions for ${s} yet.</div>`;
 
       document.getElementById("notes").innerHTML = d.notes.length ? d.notes.map(n => `
-        <div class="note" style="opacity:${n.done ? .6 : 1};border-left-color:${n.done ? "var(--ok)" : "var(--warn)"};">
-          <div class="row" style="justify-content:space-between;margin:0;">
-            <strong>[${n.cat}] ${n.text}</strong>
+        <div class="note" style="opacity:${n.done ? .6 : 1};border-left-color:${n.done ? "var(--ok-green)" : "var(--warn-amber)"};">
+          <div class="row" style="justify-content:space-between;margin:0;align-items:center;">
+            <strong style="color:#0f172a;">[${n.cat}] ${n.text}</strong>
             <button onclick="toggleNote(${n.id}, ${n.done})">${n.done ? "Reopen" : "Resolved"}</button>
           </div>
           <div class="meta">${n.by} · ${n.at}</div>
