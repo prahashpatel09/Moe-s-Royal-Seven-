@@ -4,420 +4,407 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ffffff" />
-  <title>Moe's Royal Seven — Daily Store App</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>Moe's Southwest Grill — Daily Store App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f5f7fa;
       --card: #ffffff;
       --card-2: #fafbfc;
       --text: #1e293b;
-      --text-muted: #64748b;
-      --accent-teal: #00a2c1;
-      --accent-teal-dark: #007c96;
-      --accent-red: #d9381e;
-      --ok-green: #22c55e;
-      --warn-amber: #f59e0b;
+      --muted: #64748b;
+      --teal: #00a2c1;
+      --teal-dark: #00829b;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #d9381e;
       --border: #e2e8f0;
-      --border-focus: #00a2c1;
     }
-    *, *::before, *::after { box-sizing: border-box; }
+
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
-      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1040px; margin: 0 auto; }
 
-    header, .panel, .kpi {
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #ffffff;
+      border: 1px solid var(--teal);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-teal:hover { background: var(--teal-dark); }
+    .btn-teal:active { transform: scale(0.98); }
+
+    .btn-outline {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid var(--border);
+      transition: background 0.15s ease;
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .badge-verified { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .badge-pending  { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .badge-rework   { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .badge-open     { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    /* Pre-Shift Guide Sheet (modeled after Moe's Rebel Service sheet) */
+    .psg-sheet {
+      background: #ffffff;
+      border: 2px solid #475569;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    }
-
-    header {
-      padding: 16px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .logo-img {
-      height: 64px;
-      width: auto;
-      object-fit: contain;
-    }
-
-    .header-text h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #0f172a;
-      letter-spacing: -0.02em;
-    }
-
-    .sub {
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      margin-top: 2px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-      background: var(--warn-amber);
-    }
-    .dot.live { background: var(--ok-green); }
-
-    .bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin: 12px 0 16px;
-    }
-
-    select, input, button {
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 9px 14px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      transition: all 0.15s ease;
-    }
-
-    select:focus, input:focus {
-      outline: none;
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(0, 162, 193, 0.15);
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    button.active {
-      background: var(--accent-teal);
-      color: #ffffff;
-      border-color: var(--accent-teal);
-    }
-
-    button.primary {
-      background: var(--accent-teal);
-      border-color: var(--accent-teal);
-      color: #ffffff;
-    }
-    button.primary:hover {
-      background: var(--accent-teal-dark);
-      border-color: var(--accent-teal-dark);
-    }
-
-    button.ok {
-      background: var(--ok-green);
-      border-color: var(--ok-green);
-      color: #ffffff;
-    }
-
-    .date-picker-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0 10px;
-    }
-    .date-picker-wrap label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .date-picker-wrap input[type="date"] {
-      border: none;
-      padding: 8px 4px;
-      background: transparent;
-      font-weight: 600;
-      color: #0f172a;
-      cursor: pointer;
-    }
-    .date-picker-wrap input[type="date"]:focus {
-      box-shadow: none;
-    }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .kpi {
-      padding: 14px 16px;
-      border-left: 4px solid var(--accent-teal);
-    }
-
-    .kpi .k {
-      color: var(--text-muted);
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-    }
-
-    .kpi .v {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: #0f172a;
-      margin-top: 2px;
-    }
-
-    .panel {
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-
-    .panel-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin: 0 0 14px;
-      color: #0f172a;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .task {
-      display: grid;
-      grid-template-columns: 24px 1fr auto;
-      gap: 12px;
-      align-items: center;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--card-2);
-      margin-bottom: 8px;
-      transition: border-color 0.15s ease;
-    }
-    .task:hover {
-      border-color: #cbd5e1;
-    }
-
-    .task input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      cursor: pointer;
-      accent-color: var(--accent-teal);
-    }
-
-    .badge {
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-
-    .pending { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
-    .verified { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-    .rework { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-
-    .meta {
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      margin-top: 3px;
-    }
-
-    .meta a {
-      color: var(--accent-teal);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .meta a:hover {
-      text-decoration: underline;
-    }
-
-    .proofs {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 14px;
-    }
-
-    .proof {
-      border: 1px solid var(--border);
-      border-radius: 10px;
       padding: 14px;
-      background: var(--card-2);
     }
-
-    .proof img {
+    .psg-banner {
+      border: 2px solid #475569;
+      border-radius: 10px;
+      padding: 12px 16px;
+      text-align: center;
+      margin-bottom: 12px;
+      background: #fafbfc;
+    }
+    .psg-box {
+      border: 1.5px solid #64748b;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #ffffff;
+    }
+    .psg-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+    .psg-textarea {
       width: 100%;
-      height: 165px;
-      object-fit: cover;
-      border-radius: 6px;
-      background: #e2e8f0;
-      margin-bottom: 8px;
+      min-height: 60px;
+      border: none;
+      background: transparent;
+      resize: vertical;
+      font-size: 0.86rem;
+      color: #0f172a;
+      outline: none;
     }
-
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .hidden { display: none; }
-
-    .note {
-      border-left: 4px solid var(--warn-amber);
-      background: var(--card-2);
-      padding: 12px 14px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      border-top: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .status {
-      font-size: 0.85rem;
-      color: var(--accent-teal);
-      font-weight: 600;
-      min-height: 1.2em;
-    }
-
-    .report {
+    .psg-table {
       width: 100%;
-      min-height: 110px;
-      margin-top: 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border-collapse: collapse;
+      min-width: 680px;
+      table-layout: fixed;
+    }
+    .psg-table th, .psg-table td {
+      border: 1.5px solid #475569;
+      padding: 6px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .psg-table th {
+      background: #cbd5e1;
+      color: #0f172a;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .psg-shift-col {
+      background: #cbd5e1;
+      color: #0f172a;
+      font-weight: 900;
+      width: 60px;
+    }
+    .psg-cell-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
       font-size: 0.82rem;
+      font-weight: 600;
+      color: #0f172a;
+      padding: 4px 2px;
+      outline: none;
     }
+    .psg-cell-input:focus {
+      background: #f0f9ff;
+      border-radius: 4px;
+    }
+
+    .psg-live-banner {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-left: 4px solid var(--teal);
+      border-radius: 14px;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop { animation: popIn 0.18s ease-out; }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div class="brand-group">
-        <img src="https://raw.githubusercontent.com/prahashpatel09/Moe-s-Royal-Seven-/main/logo.png" alt="Moe's Royal Seven Logo" class="logo-img" onerror="this.src='https://images.squarespace-cdn.com/content/v1/5ea6dfd666d9255a90d96d93/1592518335359-EID6HOSIDT55E49129CO/Moe%27s+Logo.png'; this.onerror=null;" />
-        <div class="header-text">
-          <h1>Moe's Royal Seven</h1>
-          <div class="sub">
-            <span>Daily Ops · Locust Grove, Jackson &amp; Forsyth · <strong id="dayLabel"></strong></span>
-            <span><span id="connDot" class="dot"></span> <span id="connText">Connecting…</span></span>
+<body class="p-3 sm:p-5">
+
+  <!-- ==================== FIRST-LAUNCH STORE LOCK MODAL ==================== -->
+  <div id="storeLockModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center animate-pop border border-[#e2e8f0]">
+      <div class="text-5xl mb-2" role="img" aria-label="Burrito">🌯</div>
+      <div class="text-xs font-extrabold tracking-widest uppercase text-[#00a2c1] mb-1">Moe's Southwest Grill</div>
+      <h2 class="text-xl font-extrabold text-slate-900 m-0">Select Your Store</h2>
+      <p class="text-sm text-slate-500 mt-1.5 mb-5">
+        This device will lock to your store so employees only see their own store's tasks, photos, notes, and Pre-Shift Guide.
+      </p>
+      <div class="grid gap-2.5">
+        <button onclick="lockDeviceToStore('Locust Grove')" class="btn-teal w-full py-3 rounded-xl font-bold text-sm cursor-pointer">
+          Moe's Locust Grove
+        </button>
+        <button onclick="lockDeviceToStore('Jackson')" class="btn-teal w-full py-3 rounded-xl font-bold text-sm cursor-pointer">
+          Moe's Jackson
+        </button>
+        <button onclick="lockDeviceToStore('Forsyth')" class="btn-teal w-full py-3 rounded-xl font-bold text-sm cursor-pointer">
+          Moe's Forsyth
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MANAGER PIN MODAL (NO alert/prompt) ==================== -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center animate-pop border border-[#e2e8f0]">
+      <h2 class="text-lg font-extrabold text-slate-900 m-0">Manager PIN Required</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Enter your manager PIN to unlock multi-store review &amp; editing.</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN"
+        class="w-full text-center text-lg font-bold tracking-[0.25em] rounded-xl border border-[#e2e8f0] bg-[#fafbfc] px-4 py-2.5 mb-2 focus:outline-none focus:border-[#00a2c1]" />
+      <p id="pinError" class="hidden text-xs font-bold text-[#d9381e] mb-3">Wrong PIN. Please try again.</p>
+      <div class="flex gap-2 mt-3">
+        <button onclick="closePinModal()" class="btn-outline flex-1 py-2.5 rounded-xl text-sm font-bold cursor-pointer">Cancel</button>
+        <button onclick="submitPin()" class="btn-teal flex-1 py-2.5 rounded-xl text-sm font-bold cursor-pointer">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <div class="max-w-5xl mx-auto space-y-4">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <!-- Centered Burrito Emoji + Moe's Southwest Grill underneath -->
+        <div class="flex flex-col items-center justify-center pr-4 border-r border-[#e2e8f0] shrink-0">
+          <span class="text-4xl leading-none" role="img" aria-label="Burrito">🌯</span>
+          <span class="text-[11px] font-extrabold text-slate-900 mt-1 whitespace-nowrap">Moe's Southwest Grill</span>
+        </div>
+        <div class="min-w-0">
+          <h1 id="storeTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate m-0">Daily Store App</h1>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-0.5">
+            <span>Date: <strong id="dayLabel" class="text-slate-800"></strong></span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#22c55e] inline-block"></span>
+              <span>Saved on this device</span>
+            </span>
           </div>
         </div>
       </div>
-      <div class="row" style="margin:0; align-items: center;">
-        <select id="store">
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="mgrStoreSelect" onchange="onMgrStoreChange()"
+          class="hidden rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#00a2c1]">
           <option value="Locust Grove">Moe's Locust Grove</option>
           <option value="Jackson">Moe's Jackson</option>
           <option value="Forsyth">Moe's Forsyth</option>
         </select>
-        <input id="staff" placeholder="Your name" style="width:140px;" />
+        <input id="staffNameInput" type="text" placeholder="Your name"
+          class="w-36 sm:w-44 rounded-xl border border-[#e2e8f0] bg-[#fafbfc] px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#00a2c1]" />
       </div>
     </header>
 
-    <div class="bar">
-      <button id="btnEmp" class="active" onclick="setMode('emp')">Employee App</button>
-      <button id="btnMgr" onclick="unlockMgr()">Manager App (PIN)</button>
-      <div class="date-picker-wrap">
-        <label for="datePicker">Date</label>
-        <input type="date" id="datePicker" aria-label="Select date" />
+    <!-- ==================== ACTION BAR ==================== -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btnEmpMode" onclick="setMode('emp')" class="btn-teal px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">
+        Employee App
+      </button>
+      <button id="btnMgrMode" onclick="openPinModal()" class="btn-outline px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">
+        Manager App (PIN)
+      </button>
+
+      <div class="inline-flex items-center gap-2 bg-white border border-[#e2e8f0] rounded-xl px-3 py-1.5">
+        <label for="datePicker" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Calendar</label>
+        <input id="datePicker" type="date" aria-label="Select date"
+          class="text-sm font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer" />
       </div>
-      <select id="shiftFilter" onchange="render()">
+
+      <select id="shiftFilter" onchange="render()"
+        class="rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#00a2c1]">
         <option value="ALL">All Slow-Period Shifts</option>
         <option value="OPEN">Opening / AM Lull</option>
         <option value="MID">Mid-Day / Post-Lunch</option>
         <option value="CLOSE">Pre-Close / Closing</option>
       </select>
-      <button onclick="exportSummary()" class="primary">Copy Handoff Report</button>
-      <span id="status" class="status"></span>
+
+      <button onclick="copyHandoffReport()" class="btn-teal px-4 py-2 rounded-xl text-sm font-bold cursor-pointer ml-auto">
+        Copy Handoff Report
+      </button>
     </div>
 
-    <textarea id="reportBox" class="report hidden" readonly aria-label="Handoff Report"></textarea>
+    <!-- Readonly Handoff Report Box -->
+    <textarea id="reportBox" readonly aria-label="Handoff Report"
+      class="hidden w-full min-h-[130px] rounded-xl border border-[#e2e8f0] bg-white p-3 font-mono text-xs text-slate-800 focus:outline-none"></textarea>
 
-    <div class="kpis" id="kpis"></div>
+    <!-- ==================== KPI STRIP ==================== -->
+    <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
-    <section id="empSec">
-      <div class="panel">
-        <h2 class="panel-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--accent-teal)"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Slow-Period Checklist &amp; Photo Proof
-        </h2>
-        <div id="tasks"></div>
+    <!-- ==================== EMPLOYEE APP ==================== -->
+    <main id="empSec" class="space-y-4">
+      <!-- Employee Sub-Tabs -->
+      <div class="card p-2 flex flex-wrap gap-2">
+        <button id="empTabTasks" onclick="setEmpTab('tasks')" class="btn-teal flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">
+          Checklist &amp; Zenput
+        </button>
+        <button id="empTabPsg" onclick="setEmpTab('psg')" class="btn-outline flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">
+          Pre-Shift Guide
+        </button>
       </div>
-      <div class="panel">
-        <h2 class="panel-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--accent-teal)"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Store Note / Supply Request
-        </h2>
-        <div class="row">
-          <select id="cat">
-            <option>Supplies</option>
-            <option>Maintenance</option>
-            <option>Catering</option>
-            <option>Training / LMS</option>
-          </select>
-          <input id="noteInput" placeholder="Need Daymark labels, fryer paper, MONKEYDrive check..." style="flex:1; min-width:220px;" />
-          <button class="primary" onclick="saveNote()">Submit Note</button>
+
+      <!-- Employee Tab 1: Checklist & Zenput -->
+      <div id="empTasksPane" class="space-y-4">
+        <!-- Live Published Pre-Shift Guide Banner -->
+        <section id="empPsgBanner" class="psg-live-banner p-4 sm:p-5"></section>
+
+        <!-- Zenput Perfect 10 Accountability Card -->
+        <section class="card p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 m-0">Zenput — Perfect 10 Task</h2>
+              <p class="text-xs text-slate-500 m-0">Check off and enter who completed the Perfect 10 task on Zenput.</p>
+            </div>
+            <span id="empZenputBadge" class="badge-rework text-xs font-extrabold uppercase px-3 py-1 rounded-full">Not Completed</span>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-xl border border-[#e2e8f0] bg-[#fafbfc]">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-slate-800">
+              <input id="zenputCheck" type="checkbox" onchange="saveZenput()" class="w-5 h-5 accent-[#22c55e] cursor-pointer" />
+              <span>Did you complete the Perfect 10 task on Zenput?</span>
+            </label>
+            <input id="zenputBy" type="text" placeholder="Who completed it?" oninput="saveZenput()"
+              class="sm:w-52 rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#00a2c1] sm:ml-auto" />
+          </div>
+          <div id="empZenputMeta" class="text-xs text-slate-500 mt-2"></div>
+        </section>
+
+        <!-- Slow-Period Checklist & Photo Proof -->
+        <section class="card p-4 sm:p-5">
+          <h2 class="text-base font-extrabold text-slate-900 m-0 mb-3">Slow-Period Checklist &amp; Photo Proof</h2>
+          <div id="taskList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Store Note / Supply Request -->
+        <section class="card p-4 sm:p-5">
+          <h2 class="text-base font-extrabold text-slate-900 m-0 mb-3">Store Note / Supply Request</h2>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="noteCat"
+              class="rounded-xl border border-[#e2e8f0] bg-[#fafbfc] px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#00a2c1]">
+              <option>Supplies</option>
+              <option>Maintenance</option>
+              <option>Catering</option>
+              <option>Training / LMS</option>
+            </select>
+            <input id="noteInput" type="text" placeholder="Need Daymark labels, fryer paper, MONKEYDrive check..."
+              class="flex-1 rounded-xl border border-[#e2e8f0] bg-[#fafbfc] px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#00a2c1]" />
+            <button onclick="submitNote()" class="btn-teal px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer shrink-0">
+              Submit Note
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Employee Tab 2: Read-Only Pre-Shift Guide -->
+      <div id="empPsgPane" class="hidden">
+        <div id="empPsgContainer" class="card p-3 sm:p-4"></div>
+      </div>
+    </main>
+
+    <!-- ==================== MANAGER APP ==================== -->
+    <main id="mgrSec" class="hidden space-y-4">
+      <!-- Manager Controls Bar -->
+      <div class="card px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#00a2c1]"></span>
+          <strong class="text-sm text-slate-900">Manager Controls</strong>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openStoreLockModal()" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+            Change Device Store Lock
+          </button>
+          <button onclick="lockManager()" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+            Lock Manager App
+          </button>
         </div>
       </div>
-    </section>
 
-    <section id="mgrSec" class="hidden">
-      <div class="panel">
-        <div class="row" style="justify-content:space-between; align-items:center; margin:0 0 10px;">
-          <h2 class="panel-title" style="margin:0;">Manager Photo Verification</h2>
-          <button onclick="lockMgr()">Lock</button>
-        </div>
-        <div class="proofs" id="proofs"></div>
+      <!-- Manager Sub-Tabs -->
+      <div class="card p-2 flex flex-wrap gap-2">
+        <button id="mgrTabReview" onclick="setMgrTab('review')" class="btn-teal flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">
+          Checklist, Photos &amp; Notes
+        </button>
+        <button id="mgrTabPsg" onclick="setMgrTab('psg')" class="btn-outline flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">
+          Edit Pre-Shift Guide
+        </button>
       </div>
-      <div class="panel">
-        <h2 class="panel-title">Notes &amp; Requests</h2>
-        <div id="notes"></div>
+
+      <!-- Manager Tab 1: Checklist, Photos & Notes -->
+      <div id="mgrReviewPane" class="space-y-4">
+        <!-- Manager Daily Checklist (3 Checkboxes) -->
+        <section class="card p-4 sm:p-5">
+          <h2 class="text-base font-extrabold text-slate-900 m-0 mb-3">Manager Daily Checklist</h2>
+          <div id="mgrChecklist" class="space-y-2"></div>
+        </section>
+
+        <!-- Zenput Perfect 10 Mirror Card -->
+        <section class="card p-4 sm:p-5">
+          <h2 class="text-base font-extrabold text-slate-900 m-0 mb-3">Zenput — Perfect 10 Status</h2>
+          <div id="mgrZenputMirror"></div>
+        </section>
+
+        <!-- Photo Verification Grid -->
+        <section class="card p-4 sm:p-5">
+          <h2 class="text-base font-extrabold text-slate-900 m-0 mb-3">Manager Day Review &amp; Photo Verification</h2>
+          <div id="proofGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- Notes & Requests -->
+        <section class="card p-4 sm:p-5">
+          <h2 class="text-base font-extrabold text-slate-900 m-0 mb-3">Notes &amp; Requests</h2>
+          <div id="mgrNotesList" class="space-y-2"></div>
+        </section>
       </div>
-    </section>
+
+      <!-- Manager Tab 2: Editable Pre-Shift Guide -->
+      <div id="mgrPsgPane" class="hidden">
+        <div id="mgrPsgContainer" class="card p-3 sm:p-4"></div>
+      </div>
+    </main>
+
   </div>
 
   <script>
-    // ===== PASTE YOUR SUPABASE CREDENTIALS HERE =====
-    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const BUCKET = "task-photos";
-    // ================================================
-
-    const PIN = "7777";
+    const MANAGER_PIN = "7907";
     const STORES = ["Locust Grove", "Jackson", "Forsyth"];
+    const LOCKED_STORE_KEY = "moes_locked_store_v1";
+    const DEFAULT_COLS = ["HOT", "COLD", "RING", "DISH", "PREP", "CUSTOM 1", "CUSTOM 2"];
+
     const TASKS = [
       { id: "t1", shift: "OPEN", zone: "FOH / 4-Hr", title: "Packaging & Pick Up Station Reset + Sanitizing", hub: "https://moes.wisetail.com/eco_player.php?id=fbfe2714-16d1-11ef-a556-128d70d30c9b" },
       { id: "t2", shift: "OPEN", zone: "Catering", title: "Catering QRG, DIY Setup & MONKEYDrive Check", hub: "https://moes.wisetail.com/eco_player.php?id=ffed1e16-8dc6-11ec-a7ab-12389736073d" },
@@ -429,287 +416,691 @@
       { id: "t8", shift: "CLOSE", zone: "Restrooms", title: "Restroom Reset & 5-Star Readiness Photo", hub: "https://moes.wisetail.com/eco_player.php?id=c9d22a1c-7a01-11f0-9a57-1267699df17d" }
     ];
 
-    const localTodayStr = () => {
+    const MGR_CHECK_ITEMS = [
+      { id: "truckOrder", label: "Did you complete your truck order for today?" },
+      { id: "top10", label: "Did you make sure that the Top 10 is done?" },
+      { id: "scheduleOk", label: "Did you make sure your schedule looks good for today?" }
+    ];
+
+    let mode = "emp"; // 'emp' | 'mgr'
+    let empTab = "tasks";
+    let mgrTab = "review";
+    let isManagerUnlocked = false;
+    let lockedStore = localStorage.getItem(LOCKED_STORE_KEY) || "";
+    let activeStore = lockedStore || "Locust Grove";
+    let toastTimer = null;
+
+    function getLocalToday() {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    };
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
 
     const datePicker = document.getElementById("datePicker");
-    datePicker.value = localTodayStr();
+    datePicker.value = getLocalToday();
 
-    const selectedDay = () => datePicker.value || localTodayStr();
-    const store = () => document.getElementById("store").value;
-    const staff = () => document.getElementById("staff").value.trim() || "Team Member";
-    const setStatus = (msg) => { document.getElementById("status").textContent = msg; };
+    const getSelectedDate = () => datePicker.value || getLocalToday();
+    const getStaffName = () => document.getElementById("staffNameInput").value.trim() || "Team Member";
+    const storageKey = (date, store) => `moes_daily_${date}_${store}`;
 
-    let mgrOk = false;
-    const isConfigured = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
-    const sb = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-
-    // In-memory state keyed by store name for the currently selected date
-    const state = Object.fromEntries(STORES.map(s => [s, { tasks: {}, notes: [] }]));
-
-    function setConn(live, text) {
-      document.getElementById("connDot").classList.toggle("live", live);
-      document.getElementById("connText").textContent = text;
+    function emptyPsg() {
+      return {
+        month: "",
+        date: "",
+        amMod: "",
+        pmMod: "",
+        trainingFocus: "",
+        amCleaning: "",
+        customerGoals: "",
+        pmCleaning: "",
+        newItems: "",
+        cleanliness: "",
+        didYouKnow: "",
+        celebrate: "",
+        cols: [...DEFAULT_COLS],
+        am: Array(DEFAULT_COLS.length).fill(""),
+        pm: Array(DEFAULT_COLS.length).fill(""),
+        extra: Array(DEFAULT_COLS.length).fill(""),
+        goals: "",
+        caterings: "",
+        publishedAt: ""
+      };
     }
 
-    async function loadAllStores() {
-      const day = selectedDay();
-      if (!sb) {
-        setConn(false, "Add Supabase keys in script");
-        return render();
-      }
-      const [{ data: logs, error: e1 }, { data: notes, error: e2 }] = await Promise.all([
-        sb.from("task_logs").select("*").eq("day", day),
-        sb.from("store_notes").select("*").eq("day", day).order("created_at", { ascending: false })
-      ]);
-      if (e1 || e2) {
-        console.error(e1 || e2);
-        setConn(false, "Sync error");
-        setStatus((e1 || e2).message);
-        return render();
-      }
-      STORES.forEach(s => { state[s] = { tasks: {}, notes: [] }; });
-      (logs || []).forEach(row => {
-        if (!state[row.store]) return;
-        state[row.store].tasks[row.task_id] = {
-          done: row.done, status: row.status, by: row.by_name, at: row.at_time, photo: row.photo_url
+    function emptyDayStore() {
+      return {
+        tasks: {},
+        notes: [],
+        zenput: { done: false, by: "", at: "" },
+        mgrChecks: {},
+        psg: emptyPsg()
+      };
+    }
+
+    function loadDayStore(date, store) {
+      try {
+        const raw = localStorage.getItem(storageKey(date, store));
+        if (!raw) return emptyDayStore();
+        const parsed = JSON.parse(raw);
+        return {
+          tasks: parsed.tasks || {},
+          notes: parsed.notes || [],
+          zenput: parsed.zenput || { done: false, by: "", at: "" },
+          mgrChecks: parsed.mgrChecks || {},
+          psg: { ...emptyPsg(), ...(parsed.psg || {}) }
         };
-      });
-      (notes || []).forEach(n => {
-        if (!state[n.store]) return;
-        state[n.store].notes.push({
-          id: n.id, cat: n.cat, text: n.text, by: n.by_name, at: n.at_time, done: n.done
-        });
-      });
-      setConn(true, "Live cloud sync");
+      } catch {
+        return emptyDayStore();
+      }
+    }
+
+    function saveDayStore(date, store, data) {
+      try {
+        localStorage.setItem(storageKey(date, store), JSON.stringify(data));
+      } catch {
+        showToast("Device storage full — remove old photos if needed.");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    // ---------- Store Lock ----------
+    function openStoreLockModal() {
+      document.getElementById("storeLockModal").classList.remove("hidden");
+    }
+
+    function lockDeviceToStore(storeName) {
+      lockedStore = storeName;
+      activeStore = storeName;
+      localStorage.setItem(LOCKED_STORE_KEY, storeName);
+      document.getElementById("storeLockModal").classList.add("hidden");
+      document.getElementById("mgrStoreSelect").value = storeName;
+      showToast(`Device locked to Moe's ${storeName}.`);
       render();
     }
 
-    function subscribeRealtime() {
-      if (!sb) return;
-      sb.channel("royal-seven-live")
-        .on("postgres_changes", { event: "*", schema: "public", table: "task_logs" }, loadAllStores)
-        .on("postgres_changes", { event: "*", schema: "public", table: "store_notes" }, loadAllStores)
-        .subscribe((status) => {
-          if (status === "SUBSCRIBED") setConn(true, "Live cloud sync");
-        });
-    }
-
-    function setMode(m) {
-      document.getElementById("empSec").classList.toggle("hidden", m !== "emp");
-      document.getElementById("mgrSec").classList.toggle("hidden", m !== "mgr");
-      document.getElementById("btnEmp").classList.toggle("active", m === "emp");
-      document.getElementById("btnMgr").classList.toggle("active", m === "mgr");
-      if (m === "mgr") location.hash = "manager"; else history.replaceState(null, "", location.pathname);
+    function onMgrStoreChange() {
+      activeStore = document.getElementById("mgrStoreSelect").value;
       render();
     }
 
-    function unlockMgr() {
-      if (mgrOk) return setMode("mgr");
-      const p = prompt("Manager PIN:");
-      if (p === PIN) { mgrOk = true; setMode("mgr"); } else if (p !== null) alert("Wrong PIN.");
+    // ---------- Mode & PIN ----------
+    function openPinModal() {
+      if (isManagerUnlocked) return setMode("mgr");
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").classList.add("hidden");
+      document.getElementById("pinModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("pinInput").focus(), 50);
     }
 
-    function lockMgr() { mgrOk = false; setMode("emp"); }
+    function closePinModal() {
+      document.getElementById("pinModal").classList.add("hidden");
+    }
 
-    async function toggleTask(id, done) {
-      if (!sb) return setStatus("Configure Supabase keys first.");
-      const s = store(), prev = state[s].tasks[id] || {};
-      const payload = {
-        day: selectedDay(),
-        store: s,
-        task_id: id,
+    function submitPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === MANAGER_PIN) {
+        isManagerUnlocked = true;
+        closePinModal();
+        setMode("mgr");
+        showToast("Manager App unlocked.");
+      } else {
+        document.getElementById("pinError").classList.remove("hidden");
+      }
+    }
+
+    function lockManager() {
+      isManagerUnlocked = false;
+      setMode("emp");
+      showToast("Manager App locked.");
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      document.getElementById("empSec").classList.toggle("hidden", mode !== "emp");
+      document.getElementById("mgrSec").classList.toggle("hidden", mode !== "mgr");
+      document.getElementById("mgrStoreSelect").classList.toggle("hidden", mode !== "mgr");
+
+      document.getElementById("btnEmpMode").className = mode === "emp"
+        ? "btn-teal px-4 py-2 rounded-xl text-sm font-bold cursor-pointer"
+        : "btn-outline px-4 py-2 rounded-xl text-sm font-bold cursor-pointer";
+      document.getElementById("btnMgrMode").className = mode === "mgr"
+        ? "btn-teal px-4 py-2 rounded-xl text-sm font-bold cursor-pointer"
+        : "btn-outline px-4 py-2 rounded-xl text-sm font-bold cursor-pointer";
+
+      if (mode === "emp" && lockedStore) {
+        activeStore = lockedStore;
+      } else if (mode === "mgr") {
+        document.getElementById("mgrStoreSelect").value = activeStore;
+      }
+      render();
+    }
+
+    function setEmpTab(tab) {
+      empTab = tab;
+      document.getElementById("empTasksPane").classList.toggle("hidden", tab !== "tasks");
+      document.getElementById("empPsgPane").classList.toggle("hidden", tab !== "psg");
+      document.getElementById("empTabTasks").className = tab === "tasks"
+        ? "btn-teal flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer"
+        : "btn-outline flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer";
+      document.getElementById("empTabPsg").className = tab === "psg"
+        ? "btn-teal flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer"
+        : "btn-outline flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer";
+      render();
+    }
+
+    function setMgrTab(tab) {
+      mgrTab = tab;
+      document.getElementById("mgrReviewPane").classList.toggle("hidden", tab !== "review");
+      document.getElementById("mgrPsgPane").classList.toggle("hidden", tab !== "psg");
+      document.getElementById("mgrTabReview").className = tab === "review"
+        ? "btn-teal flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer"
+        : "btn-outline flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer";
+      document.getElementById("mgrTabPsg").className = tab === "psg"
+        ? "btn-teal flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer"
+        : "btn-outline flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold cursor-pointer";
+      render();
+    }
+
+    // ---------- Zenput Perfect 10 ----------
+    function saveZenput() {
+      const date = getSelectedDate();
+      const data = loadDayStore(date, activeStore);
+      const done = document.getElementById("zenputCheck").checked;
+      const by = document.getElementById("zenputBy").value.trim();
+      data.zenput = {
+        done,
+        by,
+        at: done || by ? new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""
+      };
+      saveDayStore(date, activeStore, data);
+      renderZenputUI(data.zenput);
+    }
+
+    function renderZenputUI(zenput) {
+      const z = zenput || { done: false, by: "", at: "" };
+      const checkEl = document.getElementById("zenputCheck");
+      const byEl = document.getElementById("zenputBy");
+      const badge = document.getElementById("empZenputBadge");
+      const meta = document.getElementById("empZenputMeta");
+
+      checkEl.checked = !!z.done;
+      if (document.activeElement !== byEl) byEl.value = z.by || "";
+
+      if (z.done && z.by) {
+        badge.className = "badge-verified text-xs font-extrabold uppercase px-3 py-1 rounded-full";
+        badge.textContent = `Completed by ${z.by}`;
+        meta.textContent = `Logged at ${z.at || "—"}`;
+      } else if (z.done && !z.by) {
+        badge.className = "badge-pending text-xs font-extrabold uppercase px-3 py-1 rounded-full";
+        badge.textContent = "Enter name";
+        meta.textContent = "Please enter who completed the Perfect 10 task.";
+      } else {
+        badge.className = "badge-rework text-xs font-extrabold uppercase px-3 py-1 rounded-full";
+        badge.textContent = "Not Completed";
+        meta.textContent = z.by ? `Last entered: ${z.by}` : "";
+      }
+
+      document.getElementById("mgrZenputMirror").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-[#e2e8f0] bg-[#fafbfc]">
+          <span class="${z.done && z.by ? "badge-verified" : z.done ? "badge-pending" : "badge-rework"} text-xs font-extrabold uppercase px-3 py-1 rounded-full">
+            ${z.done && z.by ? `Completed by ${escapeHtml(z.by)}` : z.done ? "Completed (No Name)" : "Not Completed"}
+          </span>
+          <span class="text-xs text-slate-500">${z.at ? `Updated at ${escapeHtml(z.at)}` : `Not logged for ${getSelectedDate()}`}</span>
+        </div>`;
+    }
+
+    // ---------- Tasks & Compressed Photos ----------
+    function toggleTask(taskId, done) {
+      const date = getSelectedDate();
+      const data = loadDayStore(date, activeStore);
+      const prev = data.tasks[taskId] || {};
+      data.tasks[taskId] = {
+        ...prev,
         done,
         status: done ? (prev.status && prev.status !== "open" ? prev.status : "pending") : "open",
-        by_name: staff(),
-        at_time: new Date().toLocaleTimeString(),
-        photo_url: prev.photo || null,
-        updated_at: new Date().toISOString()
+        by: getStaffName(),
+        at: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
       };
-      const { error } = await sb.from("task_logs").upsert(payload);
-      if (error) setStatus(error.message); else setStatus(`Saved for ${selectedDay()}.`);
+      saveDayStore(date, activeStore, data);
+      showToast(done ? "Task checked off." : "Task unchecked.");
+      render();
     }
 
-    function compressImage(file) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onerror = reject;
-        r.onload = () => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            const c = document.createElement("canvas");
-            const scale = Math.min(1, 760 / img.width);
-            c.width = Math.round(img.width * scale);
-            c.height = Math.round(img.height * scale);
-            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            c.toBlob(blob => blob ? resolve(blob) : reject(new Error("Compression failed")), "image/jpeg", 0.68);
-          };
-          img.src = r.result;
-        };
-        r.readAsDataURL(file);
-      });
-    }
-
-    async function uploadPhoto(id, file) {
+    function uploadPhoto(taskId, file) {
       if (!file) return;
-      if (!sb) return setStatus("Configure Supabase keys first.");
-      setStatus("Uploading photo…");
-      try {
-        const blob = await compressImage(file);
-        const s = store(), day = selectedDay();
-        const safeStore = s.toLowerCase().replace(/\s+/g, "-");
-        const path = `${day}/${safeStore}/${id}.jpg`;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, 640 / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const photoData = canvas.toDataURL("image/jpeg", 0.65);
 
-        const { error: upErr } = await sb.storage.from(BUCKET).upload(path, blob, {
-          contentType: "image/jpeg",
-          upsert: true
-        });
-        if (upErr) throw upErr;
-
-        const { data: urlData } = sb.storage.from(BUCKET).getPublicUrl(path);
-        const photoUrl = `${urlData.publicUrl}?t=${Date.now()}`; // cache-bust on retake
-
-        const { error: dbErr } = await sb.from("task_logs").upsert({
-          day, store: s, task_id: id, done: true, status: "pending",
-          by_name: staff(), at_time: new Date().toLocaleTimeString(),
-          photo_url: photoUrl, updated_at: new Date().toISOString()
-        });
-        if (dbErr) throw dbErr;
-        setStatus(`Photo saved for ${day}.`);
-      } catch (err) {
-        console.error(err);
-        setStatus(`Upload failed: ${err.message}`);
-      }
+          const date = getSelectedDate();
+          const data = loadDayStore(date, activeStore);
+          data.tasks[taskId] = {
+            done: true,
+            status: "pending",
+            by: getStaffName(),
+            at: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+            photo: photoData
+          };
+          saveDayStore(date, activeStore, data);
+          showToast(`Photo saved for ${date}.`);
+          render();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
     }
 
-    async function verify(id, status) {
-      if (!sb) return;
-      const s = store();
-      const { error } = await sb.from("task_logs")
-        .update({ status, updated_at: new Date().toISOString() })
-        .match({ day: selectedDay(), store: s, task_id: id });
-      if (error) setStatus(error.message); else setStatus(`Marked ${status}.`);
+    function verifyTask(taskId, status) {
+      const date = getSelectedDate();
+      const data = loadDayStore(date, activeStore);
+      if (!data.tasks[taskId]) return;
+      data.tasks[taskId].status = status;
+      saveDayStore(date, activeStore, data);
+      showToast(`Marked as ${status}.`);
+      render();
     }
 
-    async function saveNote() {
+    // ---------- Notes ----------
+    function submitNote() {
       const inp = document.getElementById("noteInput");
       const text = inp.value.trim();
-      if (!text || !sb) return;
-      const { error } = await sb.from("store_notes").insert({
-        day: selectedDay(),
-        store: store(),
-        cat: document.getElementById("cat").value,
+      if (!text) return showToast("Please type a note first.");
+      const date = getSelectedDate();
+      const data = loadDayStore(date, activeStore);
+      data.notes.unshift({
+        id: Date.now(),
+        cat: document.getElementById("noteCat").value,
         text,
-        by_name: staff(),
-        at_time: new Date().toLocaleString(),
+        by: getStaffName(),
+        at: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
         done: false
       });
-      if (error) return setStatus(error.message);
+      saveDayStore(date, activeStore, data);
       inp.value = "";
-      setStatus(`Note saved for ${selectedDay()}.`);
+      showToast("Note submitted.");
+      render();
     }
 
-    async function toggleNote(id, currentDone) {
-      if (!sb) return;
-      const { error } = await sb.from("store_notes").update({ done: !currentDone }).eq("id", id);
-      if (error) setStatus(error.message);
-    }
-
-    async function exportSummary() {
-      const s = store(), d = state[s], day = selectedDay();
-      const v = Object.values(d.tasks).filter(t => t.status === "verified").length;
-      const openNotes = d.notes.filter(n => !n.done).map(n => `- [${n.cat}] ${n.text} (${n.by})`).join("\n") || "- None";
-      const txt = `Moe's Royal Seven — ${s} (${day})\nVerified: ${v}/${TASKS.length}\nOpen Notes:\n${openNotes}`;
-      const box = document.getElementById("reportBox");
-      box.value = txt;
-      box.classList.remove("hidden");
-      try {
-        await navigator.clipboard.writeText(txt);
-        setStatus("Handoff report copied.");
-      } catch {
-        setStatus("Select and copy report below.");
+    function toggleNoteResolved(id) {
+      const date = getSelectedDate();
+      const data = loadDayStore(date, activeStore);
+      const note = data.notes.find(n => n.id === id);
+      if (note) {
+        note.done = !note.done;
+        saveDayStore(date, activeStore, data);
+        render();
       }
     }
 
-    function render() {
-      document.getElementById("dayLabel").textContent = selectedDay();
-      const s = store(), d = state[s] || { tasks: {}, notes: [] };
-      const shift = document.getElementById("shiftFilter").value;
-      const entries = Object.values(d.tasks);
-      const doneCnt = entries.filter(t => t.done).length;
-      const verCnt = entries.filter(t => t.status === "verified").length;
-      const noteCnt = d.notes.filter(n => !n.done).length;
-      const rates = STORES.map(x => {
-        const verified = Object.values(state[x].tasks).filter(t => t.status === "verified").length;
-        return `${x.split(" ")[0]}: ${Math.round((verified / TASKS.length) * 100)}%`;
-      }).join(" · ");
-
-      document.getElementById("kpis").innerHTML = `
-        <div class="kpi"><div class="k">${s} Submitted</div><div class="v">${doneCnt}/${TASKS.length}</div></div>
-        <div class="kpi"><div class="k">Verified</div><div class="v">${verCnt}</div></div>
-        <div class="kpi"><div class="k">Open Notes</div><div class="v">${noteCnt}</div></div>
-        <div class="kpi"><div class="k">All 3 Stores</div><div class="v" style="font-size:.85rem;margin-top:6px;font-weight:700;">${rates}</div></div>
-      `;
-
-      const list = TASKS.filter(t => shift === "ALL" || t.shift === shift);
-      document.getElementById("tasks").innerHTML = list.map(t => {
-        const rec = d.tasks[t.id] || {};
-        const st = rec.status || (rec.done ? "pending" : "open");
-        return `<div class="task">
-          <input type="checkbox" ${rec.done ? "checked" : ""} onchange="toggleTask('${t.id}', this.checked)" />
-          <div>
-            <span class="badge ${st === "open" ? "pending" : st}">${t.shift} · ${st}</span>
-            <strong style="margin-left:6px; color:#0f172a;">${t.title}</strong>
-            <div class="meta">${t.zone} · <a href="${t.hub}" target="_blank" rel="noopener noreferrer">Hub Guide</a>${rec.by ? ` · ${rec.by} (${rec.at})` : ""}</div>
-          </div>
-          <label style="border:1px dashed var(--border);padding:7px 10px;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;background:#ffffff;display:inline-block;">
-            ${rec.photo ? "Retake" : "Photo"}
-            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="uploadPhoto('${t.id}', this.files[0])" />
-          </label>
-        </div>`;
-      }).join("");
-
-      const proofs = TASKS.filter(t => d.tasks[t.id]?.done || d.tasks[t.id]?.photo);
-      document.getElementById("proofs").innerHTML = proofs.length ? proofs.map(t => {
-        const rec = d.tasks[t.id];
-        return `<div class="proof">
-          ${rec.photo ? `<img src="${rec.photo}" alt="${t.title}" />` : `<div style="height:165px;display:grid;place-items:center;background:#f1f5f9;border-radius:6px;margin-bottom:8px;color:var(--text-muted);border:1px solid var(--border);">No photo</div>`}
-          <span class="badge ${rec.status || "pending"}">${rec.status || "pending"}</span>
-          <div style="font-weight:700;margin:6px 0 2px;color:#0f172a;">${t.title}</div>
-          <div class="meta">${rec.by || "Staff"} · ${rec.at || ""}</div>
-          <div class="row">
-            <button class="ok" onclick="verify('${t.id}','verified')">Approve</button>
-            <button onclick="verify('${t.id}','rework')">Rework</button>
-          </div>
-        </div>`;
-      }).join("") : `<div class="meta">No submissions for ${s} on ${selectedDay()}.</div>`;
-
-      document.getElementById("notes").innerHTML = d.notes.length ? d.notes.map(n => `
-        <div class="note" style="opacity:${n.done ? .6 : 1};border-left-color:${n.done ? "var(--ok-green)" : "var(--warn-amber)"};">
-          <div class="row" style="justify-content:space-between;margin:0;align-items:center;">
-            <strong style="color:#0f172a;">[${n.cat}] ${n.text}</strong>
-            <button onclick="toggleNote(${n.id}, ${n.done})">${n.done ? "Reopen" : "Resolved"}</button>
-          </div>
-          <div class="meta">${n.by} · ${n.at}</div>
-        </div>`).join("") : `<div class="meta">No notes for ${s} on ${selectedDay()}.</div>`;
+    // ---------- Manager Daily Checklist ----------
+    function toggleMgrCheck(id, checked) {
+      const date = getSelectedDate();
+      const data = loadDayStore(date, activeStore);
+      data.mgrChecks[id] = {
+        done: checked,
+        at: checked ? new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""
+      };
+      saveDayStore(date, activeStore, data);
+      render();
     }
 
-    document.getElementById("store").addEventListener("change", render);
+    // ---------- Pre-Shift Guide ----------
+    function renderEmpPsgBanner(psg) {
+      const date = getSelectedDate();
+      const hasContent = !!(
+        psg.publishedAt || psg.amMod || psg.pmMod || psg.trainingFocus ||
+        psg.goals || psg.customerGoals || psg.caterings ||
+        psg.am.some(Boolean) || psg.pm.some(Boolean)
+      );
+
+      const positions = psg.cols.map((col, i) => {
+        const am = psg.am[i] ? `AM: ${escapeHtml(psg.am[i])}` : "";
+        const pm = psg.pm[i] ? `PM: ${escapeHtml(psg.pm[i])}` : "";
+        const line = [am, pm].filter(Boolean).join(" · ");
+        return line
+          ? `<div class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs">
+               <div class="text-[10px] font-extrabold uppercase text-slate-500">${escapeHtml(col || "Station")}</div>
+               <div class="font-semibold text-slate-900 mt-0.5">${line}</div>
+             </div>`
+          : "";
+      }).filter(Boolean).join("");
+
+      document.getElementById("empPsgBanner").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900 m-0">Pre-Shift Guide — Moe's ${escapeHtml(activeStore)}</h2>
+            <p class="text-xs text-slate-500 m-0 mt-0.5">${hasContent ? `Published ${escapeHtml(psg.publishedAt || date)}` : `No Pre-Shift Guide saved yet for ${date}.`}</p>
+          </div>
+          <button onclick="setEmpTab('psg')" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+            Open Full Sheet
+          </button>
+        </div>
+        ${hasContent ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mt-3">
+            <div class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs">
+              <div class="text-[10px] font-extrabold uppercase text-slate-500">AM / PM MOD</div>
+              <div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(psg.amMod || "—")} / ${escapeHtml(psg.pmMod || "—")}</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs">
+              <div class="text-[10px] font-extrabold uppercase text-slate-500">Training Focus</div>
+              <div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(psg.trainingFocus || "—")}</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs">
+              <div class="text-[10px] font-extrabold uppercase text-slate-500">Goals</div>
+              <div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(psg.goals || psg.customerGoals || "—")}</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs">
+              <div class="text-[10px] font-extrabold uppercase text-slate-500">Today's Caterings</div>
+              <div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(psg.caterings || "—")}</div>
+            </div>
+            ${positions}
+          </div>
+        ` : ""}`;
+    }
+
+    function renderPsg(containerId, psg, editable) {
+      const ro = editable ? "" : "readonly";
+      const date = getSelectedDate();
+      const box = (label, key) => `
+        <div class="psg-box">
+          <label class="psg-label">${label}</label>
+          <textarea ${ro} data-psg="${key}" placeholder="${editable ? 'Type here...' : ''}" class="psg-textarea">${escapeHtml(psg[key])}</textarea>
+        </div>`;
+
+      document.getElementById(containerId).innerHTML = `
+        <div class="psg-sheet space-y-3">
+          <div class="psg-banner">
+            <h3 class="text-xl sm:text-2xl font-black text-slate-900 m-0">PRE-SHIFT GUIDE</h3>
+            <p class="text-xs sm:text-sm font-extrabold tracking-wide text-[#00a2c1] m-0 mt-0.5">ROCK EVERY SHIFT - LIKE A ROCKSTAR!</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-extrabold text-slate-800">
+            <div class="flex items-center gap-2 border-b-2 border-[#475569] pb-1">
+              <span>MONTH:</span>
+              <input ${ro} data-psg="month" value="${escapeHtml(psg.month)}" class="flex-1 bg-transparent font-bold text-slate-900 outline-none" />
+            </div>
+            <div class="flex items-center gap-2 border-b-2 border-[#475569] pb-1">
+              <span>DATE:</span>
+              <input ${ro} data-psg="date" value="${escapeHtml(psg.date || date)}" class="flex-1 bg-transparent font-bold text-[#00a2c1] outline-none" />
+            </div>
+            <div class="flex items-center gap-2 border-b-2 border-[#475569] pb-1">
+              <span>AM MOD:</span>
+              <input ${ro} data-psg="amMod" value="${escapeHtml(psg.amMod)}" class="flex-1 bg-transparent font-bold text-slate-900 outline-none" />
+            </div>
+            <div class="flex items-center gap-2 border-b-2 border-[#475569] pb-1">
+              <span>PM MOD:</span>
+              <input ${ro} data-psg="pmMod" value="${escapeHtml(psg.pmMod)}" class="flex-1 bg-transparent font-bold text-slate-900 outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${box("TRAINING FOCUS:", "trainingFocus")}
+            ${box("AM CLEANING:", "amCleaning")}
+            ${box("CUSTOMER SERVICE GOALS:", "customerGoals")}
+            ${box("PM CLEANING:", "pmCleaning")}
+            ${box("NEW:", "newItems")}
+            ${box("CLEANLINESS - BEST PRACTICES:", "cleanliness")}
+            ${box("DID YOU KNOW?", "didYouKnow")}
+            ${box("CELEBRATE:", "celebrate")}
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="psg-table">
+              <thead>
+                <tr>
+                  <th class="psg-shift-col"></th>
+                  ${psg.cols.map((col, i) => `<th><input ${ro} data-psg-col="${i}" value="${escapeHtml(col)}" class="w-full text-center bg-transparent font-extrabold uppercase text-xs outline-none" /></th>`).join("")}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="psg-shift-col">AM</td>
+                  ${psg.am.map((val, i) => `<td><input ${ro} data-psg-row="am" data-idx="${i}" value="${escapeHtml(val)}" placeholder="${editable ? 'Name' : ''}" class="psg-cell-input" /></td>`).join("")}
+                </tr>
+                <tr>
+                  <td class="psg-shift-col">PM</td>
+                  ${psg.pm.map((val, i) => `<td><input ${ro} data-psg-row="pm" data-idx="${i}" value="${escapeHtml(val)}" placeholder="${editable ? 'Name' : ''}" class="psg-cell-input" /></td>`).join("")}
+                </tr>
+                <tr>
+                  <td class="psg-shift-col text-[10px]"></td>
+                  ${psg.extra.map((val, i) => `<td><input ${ro} data-psg-row="extra" data-idx="${i}" value="${escapeHtml(val)}" class="psg-cell-input" /></td>`).join("")}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${box("GOALS:", "goals")}
+            ${box("TODAY'S CATERINGS:", "caterings")}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-xs text-slate-500">Moe's ${escapeHtml(activeStore)} · ${date}</span>
+            ${editable
+              ? `<button onclick="savePsgFromDom()" class="btn-teal px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">Save &amp; Publish to Employee App</button>`
+              : `<span class="badge-open text-[11px] font-bold uppercase px-2.5 py-1 rounded-full">Read-Only View</span>`}
+          </div>
+        </div>`;
+    }
+
+    function savePsgFromDom() {
+      const container = document.getElementById("mgrPsgContainer");
+      const psg = emptyPsg();
+      container.querySelectorAll("[data-psg]").forEach(el => { psg[el.dataset.psg] = el.value; });
+      container.querySelectorAll("[data-psg-col]").forEach(el => { psg.cols[Number(el.dataset.psgCol)] = el.value; });
+      container.querySelectorAll("[data-psg-row]").forEach(el => {
+        psg[el.dataset.psgRow][Number(el.dataset.idx)] = el.value;
+      });
+      psg.publishedAt = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      const date = getSelectedDate();
+      const data = loadDayStore(date, activeStore);
+      data.psg = psg;
+      saveDayStore(date, activeStore, data);
+      showToast(`Pre-Shift Guide published to ${activeStore} Employee App (${date}).`);
+      render();
+    }
+
+    // ---------- Copy Handoff Report ----------
+    function copyHandoffReport() {
+      const date = getSelectedDate();
+      const data = loadDayStore(date, activeStore);
+      const entries = Object.values(data.tasks);
+      const doneCnt = entries.filter(t => t.done).length;
+      const verCnt = entries.filter(t => t.status === "verified").length;
+      const z = data.zenput || {};
+      const zenputText = z.done && z.by ? `Completed by ${z.by} (${z.at})` : z.done ? "Completed (No Name)" : "Not Completed";
+      const mgrLines = MGR_CHECK_ITEMS.map(c => `- ${c.label}: ${data.mgrChecks[c.id]?.done ? "Done" : "Pending"}`).join("\n");
+      const openNotes = data.notes.filter(n => !n.done).map(n => `- [${n.cat}] ${n.text} (${n.by})`).join("\n") || "- None";
+
+      const report = [
+        `Moe's Southwest Grill — ${activeStore} (${date})`,
+        `Tasks Completed: ${doneCnt}/${TASKS.length} | Verified: ${verCnt}/${TASKS.length}`,
+        `Zenput Perfect 10: ${zenputText}`,
+        `Manager Daily Checklist:`,
+        mgrLines,
+        `Open Notes:`,
+        openNotes
+      ].join("\n");
+
+      const box = document.getElementById("reportBox");
+      box.value = report;
+      box.classList.remove("hidden");
+      box.select();
+      try {
+        document.execCommand("copy");
+        showToast("Handoff report copied to clipboard.");
+      } catch {
+        showToast("Report generated below — copy manually.");
+      }
+    }
+
+    // ---------- Main Render ----------
+    function render() {
+      const date = getSelectedDate();
+      const data = loadDayStore(date, activeStore);
+      document.getElementById("dayLabel").textContent = date;
+      document.getElementById("storeTitle").textContent = `Moe's ${activeStore}`;
+
+      const entries = Object.values(data.tasks);
+      const doneCnt = entries.filter(t => t.done).length;
+      const verCnt = entries.filter(t => t.status === "verified").length;
+      const openNotesCnt = data.notes.filter(n => !n.done).length;
+
+      // KPIs (Employees ONLY see their own store; Manager sees All 3 Stores card)
+      let kpiHtml = `
+        <div class="card p-4 border-l-4 border-l-[#00a2c1]">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">${escapeHtml(activeStore)} Completed</div>
+          <div class="text-2xl font-black text-slate-900 mt-1">${doneCnt}/${TASKS.length}</div>
+        </div>
+        <div class="card p-4 border-l-4 border-l-[#22c55e]">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Verified</div>
+          <div class="text-2xl font-black text-slate-900 mt-1">${verCnt}</div>
+        </div>
+        <div class="card p-4 border-l-4 border-l-[#f59e0b]">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Open Notes</div>
+          <div class="text-2xl font-black text-slate-900 mt-1">${openNotesCnt}</div>
+        </div>
+      `;
+      if (mode === "mgr") {
+        const rates = STORES.map(s => {
+          const sd = loadDayStore(date, s);
+          const dc = Object.values(sd.tasks).filter(t => t.done).length;
+          return `${s.split(" ")[0]}: ${Math.round((dc / TASKS.length) * 100)}%`;
+        }).join(" · ");
+        kpiHtml += `
+          <div class="card p-4 border-l-4 border-l-slate-700">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">All 3 Stores</div>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-2">${rates}</div>
+          </div>`;
+      }
+      document.getElementById("kpiGrid").innerHTML = kpiHtml;
+
+      // Employee Task List
+      const shift = document.getElementById("shiftFilter").value;
+      const filteredTasks = TASKS.filter(t => shift === "ALL" || t.shift === shift);
+      document.getElementById("taskList").innerHTML = filteredTasks.map(t => {
+        const rec = data.tasks[t.id] || {};
+        const st = rec.status || (rec.done ? "pending" : "open");
+        const badgeCls = st === "verified" ? "badge-verified" : st === "rework" ? "badge-rework" : st === "pending" ? "badge-pending" : "badge-open";
+        return `
+          <div class="flex items-start gap-3 p-3 rounded-xl border border-[#e2e8f0] bg-[#fafbfc]">
+            <input type="checkbox" ${rec.done ? "checked" : ""} onchange="toggleTask('${t.id}', this.checked)"
+              class="mt-1 w-5 h-5 accent-[#00a2c1] cursor-pointer shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="${badgeCls} text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">${t.shift} · ${st}</span>
+                <strong class="text-sm text-slate-900">${escapeHtml(t.title)}</strong>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1">
+                ${rec.photo ? `<img src="${rec.photo}" alt="Task proof" class="w-10 h-10 object-cover rounded-lg border border-[#e2e8f0]" />` : ""}
+                <span>${escapeHtml(t.zone)}</span>
+                <span>·</span>
+                <a href="${t.hub}" target="_blank" rel="noopener noreferrer" class="text-[#00a2c1] font-bold hover:underline">Hub Guide</a>
+                ${rec.by ? `<span>· ${escapeHtml(rec.by)} (${escapeHtml(rec.at)})</span>` : ""}
+              </div>
+            </div>
+            <label class="shrink-0 cursor-pointer text-xs font-bold px-3 py-2 rounded-lg border border-dashed border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+              ${rec.photo ? "Retake" : "Photo"}
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadPhoto('${t.id}', this.files[0])" />
+            </label>
+          </div>`;
+      }).join("");
+
+      // Zenput
+      renderZenputUI(data.zenput);
+
+      // Manager Daily Checklist
+      document.getElementById("mgrChecklist").innerHTML = MGR_CHECK_ITEMS.map(item => {
+        const rec = data.mgrChecks[item.id] || {};
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-[#e2e8f0] ${rec.done ? "bg-emerald-50/60 border-emerald-200" : "bg-[#fafbfc]"}">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer font-semibold text-sm text-slate-900">
+              <input type="checkbox" ${rec.done ? "checked" : ""} onchange="toggleMgrCheck('${item.id}', this.checked)"
+                class="w-5 h-5 accent-[#22c55e] cursor-pointer" />
+              <span>${escapeHtml(item.label)}</span>
+            </label>
+            <span class="${rec.done ? "badge-verified" : "badge-pending"} text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full">
+              ${rec.done ? `Done · ${escapeHtml(rec.at)}` : "Pending"}
+            </span>
+          </div>`;
+      }).join("");
+
+      // Manager Photo Verification Grid
+      const proofs = TASKS.filter(t => data.tasks[t.id]?.done || data.tasks[t.id]?.photo);
+      document.getElementById("proofGrid").innerHTML = proofs.length ? proofs.map(t => {
+        const rec = data.tasks[t.id];
+        const st = rec.status || "pending";
+        const badgeCls = st === "verified" ? "badge-verified" : st === "rework" ? "badge-rework" : "badge-pending";
+        return `
+          <div class="rounded-xl border border-[#e2e8f0] bg-[#fafbfc] p-3 flex flex-col">
+            ${rec.photo
+              ? `<img src="${rec.photo}" alt="${escapeHtml(t.title)}" class="w-full h-40 object-cover rounded-lg mb-2.5 bg-slate-200" />`
+              : `<div class="w-full h-40 rounded-lg mb-2.5 bg-slate-100 border border-[#e2e8f0] flex items-center justify-center text-xs font-semibold text-slate-400">No photo uploaded</div>`}
+            <span class="${badgeCls} self-start text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">${st}</span>
+            <div class="text-sm font-bold text-slate-900 mt-1.5">${escapeHtml(t.title)}</div>
+            <div class="text-xs text-slate-500 mt-0.5 mb-3">${escapeHtml(rec.by || "Staff")} · ${escapeHtml(rec.at || "")} · ${date}</div>
+            <div class="flex gap-2 mt-auto">
+              <button onclick="verifyTask('${t.id}', 'verified')" class="flex-1 py-2 rounded-lg text-xs font-bold text-white bg-[#22c55e] hover:bg-green-600 cursor-pointer">Approve</button>
+              <button onclick="verifyTask('${t.id}', 'rework')" class="flex-1 py-2 rounded-lg text-xs font-bold text-white bg-[#d9381e] hover:bg-red-700 cursor-pointer">Rework</button>
+            </div>
+          </div>`;
+      }).join("") : `<div class="col-span-full text-center py-6 text-sm text-slate-400 border border-dashed border-[#e2e8f0] rounded-xl">No task submissions for Moe's ${escapeHtml(activeStore)} on ${date}.</div>`;
+
+      // Manager Notes List
+      document.getElementById("mgrNotesList").innerHTML = data.notes.length ? data.notes.map(n => `
+        <div class="p-3 rounded-xl border border-[#e2e8f0] border-l-4 ${n.done ? "border-l-[#22c55e] opacity-70" : "border-l-[#f59e0b]"} bg-[#fafbfc] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold text-slate-900">[${escapeHtml(n.cat)}] ${escapeHtml(n.text)}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(n.by)} · ${escapeHtml(n.at)} · ${date}</div>
+          </div>
+          <button onclick="toggleNoteResolved(${n.id})" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+            ${n.done ? "Reopen" : "Resolved"}
+          </button>
+        </div>`).join("") : `<div class="text-center py-5 text-sm text-slate-400 border border-dashed border-[#e2e8f0] rounded-xl">No notes for Moe's ${escapeHtml(activeStore)} on ${date}.</div>`;
+
+      // Pre-Shift Guides
+      renderEmpPsgBanner(data.psg);
+      renderPsg("empPsgContainer", data.psg, false);
+      renderPsg("mgrPsgContainer", data.psg, true);
+    }
+
+    // Event listeners
     datePicker.addEventListener("change", () => {
-      if (!datePicker.value) datePicker.value = localTodayStr();
-      setStatus(`Loaded ${selectedDay()}.`);
-      loadAllStores();
+      if (!datePicker.value) datePicker.value = getLocalToday();
+      render();
+      showToast(`Loaded ${getSelectedDate()}.`);
     });
 
-    if (location.hash === "#manager") unlockMgr();
-    loadAllStores();
-    subscribeRealtime();
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitPin();
+    });
+
+    // Init
+    if (!lockedStore) {
+      openStoreLockModal();
+    }
+    render();
   </script>
 </body>
 </html>
